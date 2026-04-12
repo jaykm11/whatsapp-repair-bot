@@ -18,7 +18,7 @@ class GeminiService:
 
     def __init__(self):
         """Initialize Gemini model"""
-        self.model = genai.GenerativeModel("gemini-1.5-pro")
+        self.model = genai.GenerativeModel("gemini-3.1-pro-preview")
 
         # Master persona prompt for household repairs
         self.system_prompt = """You are a Master Plumber and HVAC Technician with 25+ years of experience diagnosing household issues.

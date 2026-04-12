@@ -1,255 +1,341 @@
-# WhatsApp Home Repair AI Agent
+# 🔧 WhatsApp Home Repair AI Agent
 
-An AI-powered WhatsApp bot for diagnosing household plumbing and HVAC issues. Friends can text photos of problems and receive instant AI diagnosis with both homeowner-friendly explanations and technical briefs for repair professionals.
+AI-powered household repair diagnosis via WhatsApp. Send a photo, get instant diagnosis + professional recommendations.
 
-## Features
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-green)
+![Gemini](https://img.shields.io/badge/Gemini-1.5%20Pro-orange)
+![WhatsApp](https://img.shields.io/badge/WhatsApp-Cloud%20API-25D366)
 
-- 📸 **Image Analysis**: Upload photos of household issues via WhatsApp
-- 🤖 **AI Diagnosis**: Powered by Google Gemini 1.5 Pro for multimodal analysis
-- 👥 **Dual Output**: 
-  - Simple explanations for homeowners
-  - Technical briefs for repair professionals
-- ⚡ **Real-time**: Instant webhook-based message processing
-- 🔐 **Secure**: Environment-based configuration with proper token verification
+---
 
-## Tech Stack
+## 🚀 What It Does
 
-- **Framework**: FastAPI (Python 3.10+)
-- **AI Engine**: Google Gemini 1.5 Pro
-- **Messaging**: Meta WhatsApp Cloud API (Direct integration)
-- **Server**: Uvicorn (ASGI)
-- **Tunneling**: Pinggy (for local development)
+1. **User sends photo** of broken pipe/AC/electrical issue via WhatsApp
+2. **Gemini AI analyzes** the image and diagnoses the problem
+3. **Bot responds** with:
+   - Simple explanation for homeowner
+   - Technical diagnosis for repair team
+   - **3 recommended professionals** with pricing, availability, pros/cons
 
-## Project Structure
+**Smart Matching:**
+- **High urgency** → Shows 24/7 emergency services first
+- **Medium urgency** → Balanced cost/speed options
+- **Low urgency** → Most cost-effective professionals
 
+---
+
+## 🏗️ Tech Stack
+
+| Component | Technology | Purpose |
+|-----------|------------|---------|
+| **Frontend** | WhatsApp | No app needed, 2B users |
+| **Backend** | FastAPI (Python 3.12) | Async webhook handling |
+| **AI/ML** | Google Gemini 1.5 Pro | Multimodal image analysis |
+| **API Integration** | Meta WhatsApp Cloud API | Direct (no Twilio) |
+| **Data Layer** | JSON | Professional registry (50 contacts) |
+| **Deployment** | Uvicorn → Cloud Run/Lambda | Serverless, auto-scaling |
+
+---
+
+## 📸 Example Usage
+
+**User:** [sends photo of leaking pipe]
+
+**Bot:**
 ```
-whatsapp-repair-bot/
-├── app/
-│   ├── __init__.py
-│   ├── main.py              # FastAPI application entry point
-│   ├── config.py            # Pydantic settings
-│   ├── models.py            # WhatsApp payload models
-│   └── services/
-│       ├── __init__.py
-│       ├── whatsapp.py      # WhatsApp API client
-│       ├── gemini.py        # Gemini AI service
-│       └── agent.py         # Core orchestration logic
-├── .env                     # Environment variables (create from .env.example)
-├── .env.example             # Environment template
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
+🏠 Household Issue Diagnosis
 
-## Setup Instructions
-
-### 1. Prerequisites
-
-- Python 3.10 or higher
-- Meta WhatsApp Business Account
-- Google Gemini API key
-- Pinggy account (for tunneling)
-
-### 2. Clone and Setup
-
-```bash
-# Navigate to the project directory
-cd whatsapp-repair-bot
-
-# Create virtual environment (if not already activated)
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### 3. Environment Configuration
-
-Copy the example environment file and fill in your credentials:
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` with your actual values:
-
-```bash
-# WhatsApp Cloud API (from Meta Developer Console)
-WHATSAPP_TOKEN=your_meta_access_token
-PHONE_NUMBER_ID=your_phone_number_id
-VERIFY_TOKEN=your_custom_verify_token  # Create a random string
-
-# Gemini AI (from Google AI Studio)
-GEMINI_API_KEY=your_gemini_api_key
-
-# Server Config
-PORT=8000
-LOG_LEVEL=INFO
-```
-
-### 4. Get API Credentials
-
-#### WhatsApp Cloud API:
-1. Go to [Meta Developer Console](https://developers.facebook.com/apps)
-2. Create a new app (Business type)
-3. Add WhatsApp product
-4. Get your:
-   - `WHATSAPP_TOKEN`: Temporary or permanent access token
-   - `PHONE_NUMBER_ID`: Test or production phone number ID
-   - `VERIFY_TOKEN`: Create your own random string (e.g., `my_secret_verify_token_123`)
-
-#### Gemini API:
-1. Go to [Google AI Studio](https://ai.google.dev/)
-2. Create an API key
-3. Copy the `GEMINI_API_KEY`
-
-### 5. Run the Application
-
-```bash
-# From the whatsapp-repair-bot directory
-uvicorn app.main:app --reload --port 8000
-```
-
-The server will start on `http://localhost:8000`
-
-### 6. Set Up Pinggy Tunnel
-
-In a separate terminal:
-
-```bash
-# Start Pinggy tunnel pointing to localhost:8000
-ssh -p 443 -R0:localhost:8000 a.pinggy.io
-```
-
-You'll get a public URL like: `https://xyz.a.pinggy.io`
-
-### 7. Configure Meta WhatsApp Webhook
-
-1. Go to your Meta App → WhatsApp → Configuration
-2. Set **Webhook URL**: `https://xyz.a.pinggy.io/webhook`
-3. Set **Verify Token**: Same value as `VERIFY_TOKEN` in your `.env`
-4. Subscribe to webhook fields: `messages`
-5. Click **Verify and Save**
-
-## Usage
-
-Once configured, users can:
-
-1. **Send "help"** - Get welcome message and instructions
-2. **Send a photo** - Upload image of plumbing/HVAC issue
-3. **Receive diagnosis** - Get AI-generated homeowner brief and pro technical details
-
-### Example Conversation
-
-```
-User: [sends photo of leaking pipe]
-Bot: 🔍 Analyzing your image... This may take a moment.
-
-Bot: 🏠 Household Issue Diagnosis
-
-You have a leaking pipe joint under the sink. This appears to be a 
-compression fitting that's loosened over time. Turn off the water supply 
-under the sink and call us - this needs tightening or replacement.
+You have a leaking compression fitting under your sink. 
+This needs immediate attention - turn off the water supply 
+under the sink and call a plumber.
 
 ---
 
 📋 For Our Repair Team:
 
-- Issue: Loose compression fitting on cold water supply line
+- Issue: Loose compression fitting on cold water supply
 - Severity: Medium
-- Parts Needed: Compression nut (1/2"), ferrule ring, plumber's tape
+- Parts Needed: Compression nut (1/2"), ferrule ring
 - Tools Required: Adjustable wrench, basin wrench
 - Estimated Time: 15-30 minutes
-- Safety Notes: Shut off water supply before repair
-- Next Steps: Check for corrosion on threads, may need full fitting replacement
 
 ---
 
-Need immediate assistance? Call us at: (Houston) 555-REPAIR
+🔧 MODERATE URGENCY - Showing balanced cost/speed options
+
+🔧 Recommended Professionals:
+
+1. Quality Plumbing Solutions ⭐ 4.7★
+   📞 +1-713-555-0103
+   💵 $95-120/hr
+   ⏰ Availability: Next Day
+   📜 Credentials: Master Plumber, Licensed, Insured
+   🏘️ Serves: Houston, Cypress
+   
+   ✅ Pros: Good balance of cost/quality, Next day service
+   ❌ Cons: No same-day service
+   💡 Why recommended: Best balance of speed and quality
+
+2. Joe's Emergency Plumbing ⭐ 4.8★
+   📞 +1-713-555-0100
+   💵 $125-150/hr
+   ⏰ Availability: Same Day (2-4 hours)
+   ...
 ```
 
-## Development
+---
 
-### Testing Locally
+## ⚡ Quick Start
 
-```bash
-# Run the server
-uvicorn app.main:app --reload --port 8000
+### Prerequisites
+- Python 3.10+
+- Meta WhatsApp Business Account
+- Google Gemini API key
 
-# Test health endpoint
-curl http://localhost:8000/health
-
-# Test webhook verification (simulate Meta's verification)
-curl "http://localhost:8000/webhook?hub.mode=subscribe&hub.challenge=test123&hub.verify_token=your_verify_token"
-```
-
-### Project Commands
+### 1. Clone & Install
 
 ```bash
+git clone https://github.com/ravimaranganti/whatsapp-repair-bot.git
+cd whatsapp-repair-bot
+git checkout whatsapp-repair-bot
+
+# Create virtual environment
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+
 # Install dependencies
 pip install -r requirements.txt
-
-# Run server with auto-reload
-uvicorn app.main:app --reload
-
-# Run with custom port
-uvicorn app.main:app --port 8080
-
-# View logs
-# Logs are output to console by default
 ```
 
-## Troubleshooting
+### 2. Configure Environment
 
-### Webhook Verification Fails
-- Ensure `VERIFY_TOKEN` in `.env` matches what you set in Meta console
-- Check Pinggy tunnel is running and URL is correct
-- Verify server is running on port 8000
+```bash
+cp .env.example .env
+# Edit .env with your credentials:
+# - WHATSAPP_TOKEN (from Meta Developer Console)
+# - PHONE_NUMBER_ID (from Meta)
+# - VERIFY_TOKEN (create your own secret)
+# - GEMINI_API_KEY (from Google AI Studio)
+```
 
-### Messages Not Received
-- Check webhook subscription includes `messages` field
-- Verify `WHATSAPP_TOKEN` and `PHONE_NUMBER_ID` are correct
-- Check server logs for errors
+### 3. Run Server
 
-### Gemini API Errors
-- Verify `GEMINI_API_KEY` is valid
-- Check API quota limits
-- Ensure image format is supported (JPEG/PNG)
+```bash
+uvicorn app.main:app --reload --port 8000
+```
 
-### Import Errors
-- Activate virtual environment: `source .venv/bin/activate`
-- Reinstall dependencies: `pip install -r requirements.txt`
+### 4. Expose Webhook (Development)
 
-## Security Notes
+```bash
+# In separate terminal
+ssh -p 443 -R0:localhost:8000 a.pinggy.io
+# Copy the HTTPS URL
+```
 
-- Never commit `.env` file to git
-- Use environment variables for all secrets
-- Implement webhook signature validation for production
-- Consider rate limiting for production deployment
-- Store sensitive data in secure vaults for production
+### 5. Configure Meta Webhook
 
-## Future Enhancements
-
-- [ ] Webhook signature validation (HMAC-SHA256)
-- [ ] Video message analysis
-- [ ] Multi-language support
-- [ ] Rate limiting per user
-- [ ] Database for storing diagnoses
-- [ ] Admin dashboard
-- [ ] Appointment scheduling integration
-
-## License
-
-This project is for internal use only.
-
-## Support
-
-For issues or questions:
-- Check the troubleshooting section
-- Review server logs
-- Contact the development team
+1. Go to [Meta Developer Console](https://developers.facebook.com/apps)
+2. Your App → WhatsApp → Configuration → Webhook
+3. **Callback URL**: `https://your-pinggy-url/webhook`
+4. **Verify Token**: Value from your `.env`
+5. Subscribe to **messages** field
 
 ---
 
-**Built with ❤️ in Houston**
+## 📁 Project Structure
+
+```
+whatsapp-repair-bot/
+├── app/
+│   ├── main.py                    # FastAPI app + webhook endpoints
+│   ├── config.py                  # Pydantic settings
+│   ├── models.py                  # WhatsApp payload models
+│   └── services/
+│       ├── whatsapp.py            # WhatsApp API client
+│       ├── gemini.py              # Gemini AI integration
+│       ├── agent.py               # Message orchestration
+│       └── professional_matcher.py # Smart professional matching
+├── professionals.json             # Professional registry (fake data for testing)
+├── .env                          # Your credentials (gitignored)
+├── .env.example                  # Template
+├── requirements.txt              # Dependencies
+├── TESTING_GUIDE.md             # Detailed testing instructions
+└── README.md                     # This file
+```
+
+---
+
+## 🔧 Professional Matching Logic
+
+### Severity-Based Recommendations
+
+| Severity | Priority | Example |
+|----------|----------|---------|
+| **High** | Fastest response → Rating → Cost | Burst pipe: Shows 24/7 emergency services |
+| **Medium** | Balance speed/cost → Rating | Slow leak: Shows next-day + same-day options |
+| **Low** | Lowest cost → Rating | Routine maintenance: Shows budget options |
+
+### Cost-Benefit Factors
+
+Each professional includes:
+- **Hourly Rate**: Base cost comparison
+- **Availability**: Same day / Next day / 3-5 days
+- **Emergency Fees**: After-hours surcharges
+- **Certifications**: Master license, insurance, bonding
+- **Pros/Cons**: Quick comparison
+- **Why Recommended**: Personalized reasoning
+
+---
+
+## 🎯 Features
+
+- ✅ **Multimodal AI**: Gemini 1.5 Pro analyzes images
+- ✅ **Smart Matching**: Professionals ranked by urgency
+- ✅ **Dual Audience**: Homeowner brief + pro technical details
+- ✅ **Cost Transparency**: Shows rates, fees, pros/cons
+- ✅ **Zero Client Install**: Works via WhatsApp
+- ✅ **Async Architecture**: Non-blocking webhook handling
+- ✅ **Type Safe**: Pydantic models throughout
+- ⏳ **Coming Soon**: Database, location-based search, appointment scheduling
+
+---
+
+## 💰 Cost Breakdown
+
+| Service | Free Tier | Paid (1000 users/mo) |
+|---------|-----------|----------------------|
+| WhatsApp API | 1000 messages | $0 (free tier) |
+| Gemini API | 50 requests/day | ~$25 |
+| Cloud Run | 2M requests | ~$20 |
+| Domain + SSL | Cloudflare free | $0 |
+| **Total** | **$0/month** | **~$50/month** |
+
+---
+
+## 🔐 Security
+
+- ✅ Environment variables (never commit `.env`)
+- ✅ `.gitignore` configured
+- ✅ WhatsApp webhook verification
+- ⏳ HMAC signature validation (future)
+- ⏳ Rate limiting per user (future)
+
+---
+
+## 📊 Testing
+
+See [TESTING_GUIDE.md](TESTING_GUIDE.md) for complete instructions.
+
+**Quick Test:**
+1. Add your phone to Meta's allowed list
+2. Send "help" → Get welcome message
+3. Send photo → Get diagnosis + recommendations
+
+---
+
+## 🚀 Deployment
+
+### Option 1: Google Cloud Run (Recommended)
+
+```bash
+# Build Docker image
+docker build -t whatsapp-repair-bot .
+
+# Deploy to Cloud Run
+gcloud run deploy whatsapp-repair-bot \
+  --image whatsapp-repair-bot \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated
+```
+
+### Option 2: AWS Lambda
+
+Use Mangum adapter for FastAPI → Lambda compatibility.
+
+### Option 3: Traditional Server
+
+```bash
+# Production with Gunicorn
+gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker
+```
+
+---
+
+## 🛣️ Roadmap
+
+- [ ] PostgreSQL with PostGIS for geospatial queries
+- [ ] Redis caching for repeated images
+- [ ] User conversation history
+- [ ] Appointment scheduling integration
+- [ ] Multi-language support
+- [ ] Video message analysis
+- [ ] Admin dashboard
+- [ ] Analytics & monitoring (Sentry)
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repo
+2. Create feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open Pull Request
+
+---
+
+## 📝 License
+
+MIT License - see LICENSE file
+
+---
+
+## 🙏 Acknowledgments
+
+- **Meta** - WhatsApp Cloud API
+- **Google** - Gemini 1.5 Pro
+- **FastAPI** - Modern Python web framework
+- **Pinggy** - Development tunneling
+
+---
+
+## 📧 Contact
+
+Questions? Open an issue or reach out!
+
+**Built for Houston homeowners** 🏠🔧
+
+---
+
+## 🔍 API Endpoints
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/` | GET | Health check |
+| `/health` | GET | Service status |
+| `/webhook` | GET | WhatsApp verification |
+| `/webhook` | POST | Incoming messages |
+
+---
+
+## 🧪 Example Professional JSON
+
+```json
+{
+  "name": "Joe's Emergency Plumbing",
+  "phone": "+1-713-555-0100",
+  "hourly_rate": "$125-150/hr",
+  "availability": "Same Day (2-4 hours)",
+  "certifications": ["Master Plumber", "Licensed", "Insured"],
+  "pros": ["Very experienced", "Fast response"],
+  "cons": ["Premium pricing"]
+}
+```
+
+See `professionals.json` for full fake dataset (replace with real contacts).
+
+---
+
+**⭐ Star this repo if you find it useful!**

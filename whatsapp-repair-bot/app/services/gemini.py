@@ -105,7 +105,7 @@ If the image doesn't show a plumbing or HVAC issue, politely explain that you ca
             response_text: Full text response from Gemini
 
         Returns:
-            dict with 'homeowner_brief', 'pro_brief', and 'full_response'
+            dict with 'homeowner_brief', 'pro_brief', 'severity', and 'full_response'
         """
         try:
             # Split on the headers
@@ -115,9 +115,23 @@ If the image doesn't show a plumbing or HVAC issue, politely explain that you ca
                 homeowner_section = parts[0].replace("**HOMEOWNER BRIEF:**", "").strip()
                 pro_section = parts[1].strip()
 
+                # Extract severity from pro section
+                severity = "Medium"  # Default
+                if "Severity:" in pro_section or "**Severity:**" in pro_section:
+                    for line in pro_section.split('\n'):
+                        if 'severity' in line.lower():
+                            if 'high' in line.lower():
+                                severity = "High"
+                            elif 'low' in line.lower():
+                                severity = "Low"
+                            elif 'medium' in line.lower():
+                                severity = "Medium"
+                            break
+
                 return {
                     "homeowner_brief": homeowner_section,
                     "pro_brief": pro_section,
+                    "severity": severity,
                     "full_response": response_text
                 }
             else:
@@ -126,6 +140,7 @@ If the image doesn't show a plumbing or HVAC issue, politely explain that you ca
                 return {
                     "homeowner_brief": response_text,
                     "pro_brief": "See full response above",
+                    "severity": "Medium",
                     "full_response": response_text
                 }
 
@@ -134,6 +149,7 @@ If the image doesn't show a plumbing or HVAC issue, politely explain that you ca
             return {
                 "homeowner_brief": response_text,
                 "pro_brief": "Error parsing response",
+                "severity": "Medium",
                 "full_response": response_text
             }
 

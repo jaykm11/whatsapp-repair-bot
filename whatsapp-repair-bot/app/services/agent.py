@@ -7,6 +7,11 @@ import logging
 from app.models import MessageContent
 from app.services.whatsapp import whatsapp_service
 from app.services.gemini import gemini_service
+from app.services.professional_matcher import (
+    get_profession_type,
+    recommend_professionals,
+    format_professional_recommendations
+)
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +109,23 @@ async def handle_image_message(message: MessageContent, sender: str):
         logger.info("Sending image to Gemini for analysis")
         analysis = await gemini_service.analyze_image(image_bytes, user_description)
 
+        # Get professional recommendations based on diagnosis
+        profession_type = get_profession_type(analysis['full_response'])
+        severity = analysis.get('severity', 'Medium')
+
+        logger.info(f"Issue type: {profession_type}, Severity: {severity}")
+
+        recommendations, urgency_note = recommend_professionals(
+            profession_type=profession_type,
+            severity=severity,
+            max_recommendations=3
+        )
+
+        professional_section = format_professional_recommendations(
+            recommendations,
+            urgency_note
+        )
+
         # Format and send response
         response_message = f"""🏠 **Household Issue Diagnosis**
 
@@ -113,12 +135,7 @@ async def handle_image_message(message: MessageContent, sender: str):
 
 📋 **For Our Repair Team:**
 
-{analysis['pro_brief']}
-
----
-
-Need immediate assistance? Call us at: (Houston) 555-REPAIR
-Or reply with questions!"""
+{analysis['pro_brief']}{professional_section}"""
 
         await whatsapp_service.send_text_message(sender, response_message)
         logger.info(f"Successfully processed image for {sender}")

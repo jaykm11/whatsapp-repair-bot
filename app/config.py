@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     # Gemini AI credentials
     gemini_api_key: str = Field(..., description="Google Gemini API key")
 
-    # Server configuration
-    port: int = Field(default=8000, description="Server port")
+    # Server configuration — Cloud Run injects PORT=8080
+    port: int = Field(default=8080, description="Server port")
     log_level: str = Field(default="INFO", description="Logging level")
 
     # WhatsApp API version

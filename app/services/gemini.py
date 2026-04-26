@@ -9,15 +9,13 @@ from app.config import settings
 
 logger = logging.getLogger(__name__)
 
-# Configure Gemini API
-genai.configure(api_key=settings.gemini_api_key)
-
 
 class GeminiService:
     """Service for analyzing household issues using Gemini AI"""
 
     def __init__(self):
         """Initialize Gemini model"""
+        genai.configure(api_key=settings.gemini_api_key)
         self.model = genai.GenerativeModel("gemini-3.1-pro-preview")
 
         # Master persona prompt for household repairs

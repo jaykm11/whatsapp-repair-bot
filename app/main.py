@@ -3,26 +3,48 @@ WhatsApp Home Repair AI Agent - FastAPI Application
 Main entry point with webhook endpoints
 """
 
+import asyncio
 import logging
-from fastapi import FastAPI, Request, HTTPException, Query
-from fastapi.responses import PlainTextResponse, JSONResponse
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import JSONResponse, PlainTextResponse
+
 from app.config import settings
 from app.models import WebhookEvent
 from app.services.agent import process_message
-import asyncio
 
-# Configure logging
 logging.basicConfig(
     level=settings.log_level,
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
-# Initialize FastAPI app
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Validate configuration and log startup status."""
+    missing = [
+        name for name, value in {
+            "WHATSAPP_TOKEN": settings.whatsapp_token,
+            "PHONE_NUMBER_ID": settings.phone_number_id,
+            "VERIFY_TOKEN": settings.verify_token,
+            "GEMINI_API_KEY": settings.gemini_api_key,
+        }.items()
+        if not value
+    ]
+    if missing:
+        logger.error("Missing required credentials: %s — API calls will fail.", missing)
+    else:
+        logger.info("All credentials loaded. Service ready.")
+    yield
+
+
 app = FastAPI(
     title="WhatsApp Home Repair AI Agent",
     description="AI-powered household issue diagnosis via WhatsApp",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
 

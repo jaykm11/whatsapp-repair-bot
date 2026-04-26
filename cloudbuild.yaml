@@ -35,6 +35,7 @@ steps:
       - --min-instances=0
       - --max-instances=10
       - --timeout=60
+      - --startup-cpu-boost
 
 images:
   - "gcr.io/$PROJECT_ID/whatsapp-repair-bot:$COMMIT_SHA"

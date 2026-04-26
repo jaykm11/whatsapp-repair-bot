@@ -10,5 +10,7 @@ COPY professionals.json .
 
 ENV PYTHONPATH=/app
 
-# Cloud Run injects PORT=8080; fall back to 8080 if not set
-CMD exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}
+EXPOSE 8080
+
+# Cloud Run always injects PORT=8080; shell form expands $PORT at runtime
+CMD exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1
